@@ -24,16 +24,37 @@ SECONDS_PER_DAY = 24 * 60 * 60
 SEED_PASSWORD = "TestPassword123!"
 
 CATEGORY_NAMES = [
-    "Python", "Django", "DevOps", "Backend",
-    "Frontend", "Databases", "Testing", "Security",
+    "Python",
+    "Django",
+    "DevOps",
+    "Backend",
+    "Frontend",
+    "Databases",
+    "Testing",
+    "Security",
 ]
 
 TAG_NAMES = [
-    "python", "django", "api", "rest", "backend", 
-    "frontend", "postgresql", "sqlite", "docker", 
-    "git", "github", "testing", "pytest","security",
-    "authentication", "jwt", "deployment", "linux",
-    "tutorial", "beginners", 
+    "python",
+    "django",
+    "api",
+    "rest",
+    "backend",
+    "frontend",
+    "postgresql",
+    "sqlite",
+    "docker",
+    "git",
+    "github",
+    "testing",
+    "pytest",
+    "security",
+    "authentication",
+    "jwt",
+    "deployment",
+    "linux",
+    "tutorial",
+    "beginners",
 ]
 
 PUBLISHED_PROBABILITY = 0.7
@@ -41,6 +62,7 @@ NO_CATEGORY_PROBABAILITY = 0.1
 MAX_POST_TAGS = 5
 
 User = get_user_model()
+
 
 class Command(BaseCommand):
     help = "Fill the database with fake data."
@@ -62,7 +84,7 @@ class Command(BaseCommand):
             "--comments",
             type=int,
             default=DEFAULT_COMMENTS,
-            help="Number of comments to create"
+            help="Number of comments to create",
         )
         parser.add_argument(
             "--clear",
@@ -74,13 +96,10 @@ class Command(BaseCommand):
         users_count: int = options["users"]
         posts_count: int = options["posts"]
         comments_count: int = options["comments"]
-        
-        if any(
-            count < 0
-            for count in(users_count, posts_count, comments_count)
-        ):
+
+        if any(count < 0 for count in (users_count, posts_count, comments_count)):
             raise CommandError("Counts cannot be negative.")
-        
+
         if options["clear"]:
             Comment.objects.all().delete()
             Post.objects.all().delete()
@@ -88,16 +107,12 @@ class Command(BaseCommand):
             Category.objects.all().delete()
             User.objects.filter(is_superuser=False).delete()
 
-            self.stdout.write(
-                self.style.SUCCESS("Old test data cleared!")
-            )
-        
+            self.stdout.write(self.style.SUCCESS("Old test data cleared!"))
+
         fake = Faker()
         password_hash = make_password(SEED_PASSWORD)
 
-        used_emails = set(
-            User.objects.values_list("email", flat=True)
-        )
+        used_emails = set(User.objects.values_list("email", flat=True))
 
         users = []
 
@@ -125,9 +140,7 @@ class Command(BaseCommand):
 
         User.objects.bulk_create(users)
 
-        existing_categories = set(
-            Category.objects.values_list("slug", flat=True)
-        )
+        existing_categories = set(Category.objects.values_list("slug", flat=True))
         new_categories = []
 
         for name in CATEGORY_NAMES:
@@ -138,9 +151,7 @@ class Command(BaseCommand):
 
         Category.objects.bulk_create(new_categories)
 
-        existing_tags = set(
-            Tag.objects.values_list("slug", flat=True)
-        )
+        existing_tags = set(Tag.objects.values_list("slug", flat=True))
         new_tags = []
 
         for name in TAG_NAMES:
@@ -157,10 +168,8 @@ class Command(BaseCommand):
 
         if posts_count > 0 and not all_users:
             raise CommandError("Cannot create posts without users.")
-        
-        used_slugs = set(
-            Post.objects.values_list("slug", flat=True)
-        )
+
+        used_slugs = set(Post.objects.values_list("slug", flat=True))
 
         posts = []
 
@@ -222,22 +231,18 @@ class Command(BaseCommand):
         Post.objects.bulk_update(posts, ["created_at", "updated_at"])
 
         for post in posts:
-            tag_count = random.randint(
-                0, min(MAX_POST_TAGS, len(all_tags))
-            )
+            tag_count = random.randint(0, min(MAX_POST_TAGS, len(all_tags)))
 
             post.tags.set(random.sample(all_tags, tag_count))
 
-        published_posts = list(
-            Post.objects.filter(status=Post.Status.PUBLISHED)
-        )
+        published_posts = list(Post.objects.filter(status=Post.Status.PUBLISHED))
 
         if comments_count > 0 and not all_users:
             raise CommandError("Cannot create comments without users.")
-        
+
         if comments_count > 0 and not published_posts:
             raise CommandError("Cannot create comments without published posts.")
-        
+
         comments = []
 
         for _ in range(comments_count):
@@ -264,24 +269,12 @@ class Command(BaseCommand):
 
         Comment.objects.bulk_update(comments, ["created_at"])
 
-        self.stdout.write(
-            f"Categories: {len(new_categories)} created"
-        )
+        self.stdout.write(f"Categories: {len(new_categories)} created")
 
-        self.stdout.write(
-            f"Tags: {len(new_tags)} created"
-        )
+        self.stdout.write(f"Tags: {len(new_tags)} created")
 
-        self.stdout.write(
-            self.style.SUCCESS(f"Posts: {len(posts)} created")
-        )
+        self.stdout.write(self.style.SUCCESS(f"Posts: {len(posts)} created"))
 
-        self.stdout.write(
-            self.style.SUCCESS(f"Comments: {len(comments)} created")
-        )
+        self.stdout.write(self.style.SUCCESS(f"Comments: {len(comments)} created"))
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Users: {len(users)} created"
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f"Users: {len(users)} created"))
