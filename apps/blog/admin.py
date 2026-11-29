@@ -12,6 +12,7 @@ class CategoryPostsSection(TableSection):
     related_name = "posts"
     fields = ["title", "status", "created_at"]
 
+
 @admin.register(Category)
 class CategoryAdmin(ModelAdmin):
     list_display = ("id", "name", "slug", "posts_count")
@@ -22,13 +23,15 @@ class CategoryAdmin(ModelAdmin):
 
     def get_queryset(self, request):
         return (
-            super().get_queryset(request).annotate(total_posts=Count("posts")).prefetch_related("posts")
+            super()
+            .get_queryset(request)
+            .annotate(total_posts=Count("posts"))
+            .prefetch_related("posts")
         )
 
     @admin.display(description="Posts", ordering="total_posts")
     def posts_count(self, obj):
         return obj.total_posts
-    
 
 
 @admin.register(Tag)
@@ -38,10 +41,8 @@ class TagAdmin(ModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
 
     def get_queryset(self, request):
-        return super().get_queryset(request).annotate(
-            total_posts=Count("posts")
-        )
-    
+        return super().get_queryset(request).annotate(total_posts=Count("posts"))
+
     @admin.display(description="Posts", ordering="total_posts")
     def posts_count(self, obj):
         return obj.total_posts
@@ -51,7 +52,6 @@ class CommentInline(TabularInline):
     model = Comment
     extra = 0
     autocomplete_fields = ("author",)
-
 
 
 @admin.register(Post)
@@ -66,7 +66,13 @@ class PostAdmin(ModelAdmin):
         "created_at",
     )
     list_filter = ("status", "category", "created_at")
-    search_fields = ("title", "body", "author__email", "category__name", "tags__name",)
+    search_fields = (
+        "title",
+        "body",
+        "author__email",
+        "category__name",
+        "tags__name",
+    )
     prepopulated_fields = {"slug": ("title",)}
     inlines = [CommentInline]
     autocomplete_fields = ("author", "category", "tags")
@@ -79,7 +85,6 @@ class PostAdmin(ModelAdmin):
     list_select_related = ("author", "category")
     ordering = ("-created_at",)
     list_per_page = 20
-    
 
     @admin.action(description="Publish selected posts")
     def publish_posts(self, request, queryset):
@@ -99,32 +104,32 @@ class PostAdmin(ModelAdmin):
             messages.SUCCESS,
         )
 
-
     def get_queryset(self, request):
-        return(
-            super().get_queryset(request).annotate(total_tags=Count("tags"))
-        )
-    
+        return super().get_queryset(request).annotate(total_tags=Count("tags"))
+
     @admin.display(description="Tags", ordering="total_tags")
     def tags_count(self, obj):
         return obj.total_tags
-    
+
     @display(
         description="Status",
         label={
             Post.Status.PUBLISHED: "success",
             Post.Status.DRAFT: "warning",
         },
-
     )
-
     def colored_status(self, obj):
         return obj.status
+
 
 @admin.register(Comment)
 class CommentAdmin(ModelAdmin):
     list_display = ("id", "post", "author", "short_body", "created_at")
-    search_fields = ("body", "post__title", "author__email",)
+    search_fields = (
+        "body",
+        "post__title",
+        "author__email",
+    )
     list_filter = ("created_at",)
     list_select_related = ("post", "author")
     list_display_links = ("id", "short_body")
@@ -136,4 +141,3 @@ class CommentAdmin(ModelAdmin):
     @admin.display(description="Comment")
     def short_body(self, obj):
         return obj.body[:60]
-

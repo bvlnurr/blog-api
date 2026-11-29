@@ -70,6 +70,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
         return format_html(
             '<span style="color: red; font-weight: bold;">Inactive</span>'
         )
+
     @admin.display(description="Role")
     def user_role(self, obj):
         if obj.is_superuser:
@@ -77,7 +78,7 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
         if obj.is_staff:
             return "Staff"
         return "User"
-    
+
     actions = ["activate_users", "deactivate_users"]
 
     @admin.action(description="Activate selected users")
@@ -104,4 +105,3 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
         ("Personal", ["first_name", "last_name"]),
         ("Permissions", ["is_active", "is_staff", "is_superuser"]),
     ]
-                

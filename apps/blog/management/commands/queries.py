@@ -40,12 +40,11 @@ def get_samole_arguments(number: int) -> dict[str, Any]:
     arguments = SAMPLE_ARGUMENTS.get(number, {}).copy()
 
     if number == 4:
-        slug = Post.objects.order_by("pk").values_list(
-            "slug", flat=True
-        ).first()
+        slug = Post.objects.order_by("pk").values_list("slug", flat=True).first()
         arguments["slug"] = slug or "mising-post"
 
     return arguments
+
 
 class Command(BaseCommand):
     help = "Run Django ORM queries and display SQL statistics."
@@ -101,9 +100,7 @@ class Command(BaseCommand):
             result = function(**arguments)
 
             if isinstance(result, QuerySet):
-                annotation_names = tuple(
-                    result.query.annotations
-                )
+                annotation_names = tuple(result.query.annotations)
                 result = list(result)
 
             sql_count = len(context.captured_queries)
@@ -120,7 +117,9 @@ class Command(BaseCommand):
 
             self.display_result(result, annotation_names)
 
-    def display_result(self, result: Any, annotation_names: tuple[str, ...] = ()) -> None:
+    def display_result(
+        self, result: Any, annotation_names: tuple[str, ...] = ()
+    ) -> None:
         """Display a result with a limited preview."""
         if isinstance(result, list):
             for item in result[:PREVIEW_LIMIT]:
@@ -128,7 +127,7 @@ class Command(BaseCommand):
 
             self.stdout.write(f" ({len(result)} rows)")
             return
-        
+
         self.stdout.write(f" {self.format_item(result, annotation_names)}")
 
     @staticmethod
@@ -137,13 +136,9 @@ class Command(BaseCommand):
         if not isinstance(item, Model):
             return str(item)
 
-        details = {
-            name: getattr(item, name)
-            for name in annotation_names
-        }
+        details = {name: getattr(item, name) for name in annotation_names}
 
         if details:
             return f"{item} {details}"
-        
+
         return str(item)
-    

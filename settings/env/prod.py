@@ -7,11 +7,7 @@ DEBUG = False
 ALLOWED_HOSTS = config(
     "BLOG_ALLOWED_HOSTS",
     default="",
-    cast=lambda value: [
-        host.strip()
-        for host in value.split(",")
-        if host.strip()
-    ],
+    cast=lambda value: [host.strip() for host in value.split(",") if host.strip()],
 )
 
 DATABASES = {
